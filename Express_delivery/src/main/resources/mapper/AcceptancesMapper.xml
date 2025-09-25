@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itzhou.express_delivery.mapper.AcceptancesMapper">
+
+    <resultMap id="BaseResultMap" type="com.itzhou.express_delivery.entity.Acceptances">
+            <id property="acceptanceId" column="acceptance_id" />
+            <result property="orderId" column="order_id" />
+            <result property="courierId" column="courier_id" />
+            <result property="acceptedAt" column="accepted_at" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        acceptance_id,order_id,courier_id,accepted_at
+    </sql>
+</mapper>

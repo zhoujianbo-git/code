@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itzhou.express_delivery.mapper.NotificationsMapper">
+
+    <resultMap id="BaseResultMap" type="com.itzhou.express_delivery.entity.Notifications">
+            <id property="notificationId" column="notification_id" />
+            <result property="userId" column="user_id" />
+            <result property="orderId" column="order_id" />
+            <result property="event" column="event" />
+            <result property="title" column="title" />
+            <result property="content" column="content" />
+            <result property="channel" column="channel" />
+            <result property="sentAt" column="sent_at" />
+            <result property="readAt" column="read_at" />
+            <result property="createdAt" column="created_at" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        notification_id,user_id,order_id,event,title,content,
+        channel,sent_at,read_at,created_at
+    </sql>
+</mapper>

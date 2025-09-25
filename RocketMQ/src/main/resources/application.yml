@@ -1,0 +1,36 @@
+# Spring Boot Application Configuration
+spring:
+  application:
+    name: RocketMQ
+  
+  # 数据源配置
+  datasource:
+    url: jdbc:mysql://localhost:3306/rocketmq?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  
+  # Redis配置
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: ""
+      database: 0
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+# 服务器配置
+server:
+  port: 8081
+
+# RocketMQ配置
+rocketmq:
+  nameserver:
+    address: localhost:9876
+  producer:
+    group: default_producer_group

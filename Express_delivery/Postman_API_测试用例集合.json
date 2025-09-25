@@ -1,0 +1,1244 @@
+{
+	"info": {
+		"_postman_id": "express-delivery-api-tests",
+		"name": "校园快递代取系统 API 测试用例",
+		"description": "校园快递代取系统的完整API测试用例集合，包含用户管理、订单管理、地址管理、接单管理等模块的测试用例",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "userId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "orderId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "addressId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "courierId",
+			"value": "2",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "用户管理模块",
+			"item": [
+				{
+					"name": "用户注册",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"testuser001\",\n  \"password\": \"123456\",\n  \"realName\": \"测试用户\",\n  \"phone\": \"13800138001\",\n  \"studentId\": \"20240001\",\n  \"role\": \"CUSTOMER\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/users/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "users", "register"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "用户登录",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    if (response.data && response.data.token) {",
+									"        pm.collectionVariables.set('token', response.data.token);",
+									"        pm.collectionVariables.set('userId', response.data.user.userId);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"testuser001\",\n  \"password\": \"123456\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/users/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "users", "login"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "获取用户信息",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/v1/users/{{userId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "users", "{{userId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "更新用户信息",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"realName\": \"更新后的姓名\",\n  \"phone\": \"13800138002\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/users/{{userId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "users", "{{userId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "修改密码",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"oldPassword\": \"123456\",\n  \"newPassword\": \"newpass123\",\n  \"confirmPassword\": \"newpass123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/users/{{userId}}/password",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "users", "{{userId}}", "password"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "上传头像",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/users/{{userId}}/avatar",
+							"host": ["{{baseUrl}}"],
+							"path": ["v1", "users", "{{userId}}", "avatar"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "地址管理模块",
+			"item": [
+				{
+					"name": "添加收货地址",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    if (response.data && response.data.addressId) {",
+									"        pm.collectionVariables.set('addressId', response.data.addressId);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"addressName\": \"宿舍\",\n  \"campus\": \"东校区\",\n  \"building\": \"1楼\",\n  \"room\": \"101\",\n  \"isDefault\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/addresses",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "addresses"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "获取用户地址列表",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/addresses",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "addresses"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "更新地址信息",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"addressName\": \"更新后的宿舍\",\n  \"campus\": \"西校区\",\n  \"building\": \"2楼\",\n  \"room\": \"202\",\n  \"isDefault\": false\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/addresses/{{addressId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "addresses", "{{addressId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "设置默认地址",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/addresses/{{addressId}}/default",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "addresses", "{{addressId}}", "default"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "获取支持的校区列表",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/addresses/campuses",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "addresses", "campuses"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "删除地址",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/addresses/{{addressId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "addresses", "{{addressId}}"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "订单管理模块",
+			"item": [
+				{
+					"name": "创建订单",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    if (response.data && response.data.orderId) {",
+									"        pm.collectionVariables.set('orderId', response.data.orderId);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"typeId\": 1,\n  \"pickupLocation\": \"菜鸟驿站\",\n  \"pickupCode\": \"ABC123\",\n  \"deliveryAddressId\": {{addressId}},\n  \"description\": \"普通快递，请小心轻放\",\n  \"reward\": 5.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/orders",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "orders"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "获取订单详情",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/orders/{{orderId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "orders", "{{orderId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "获取订单列表",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/orders?page=1&size=10&status=PENDING&sortBy=createdAt&sortDirection=desc",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "orders"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								},
+								{
+									"key": "status",
+									"value": "PENDING"
+								},
+								{
+									"key": "sortBy",
+									"value": "createdAt"
+								},
+								{
+									"key": "sortDirection",
+									"value": "desc"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "更新订单状态",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"ACCEPTED\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/orders/{{orderId}}/status",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "orders", "{{orderId}}", "status"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "取消订单",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/orders/{{orderId}}/cancel",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "orders", "{{orderId}}", "cancel"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "按状态查询订单",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/orders/status/PENDING?page=1&size=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "orders", "status", "PENDING"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "按用户查询订单",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/orders/customer/{{userId}}?page=1&size=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "orders", "customer", "{{userId}}"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "按代取员查询订单",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/orders/courier/{{courierId}}?page=1&size=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "orders", "courier", "{{courierId}}"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "按时间范围查询订单",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/orders/time-range?startTime=2024-01-01 00:00:00&endTime=2024-12-31 23:59:59&page=1&size=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "orders", "time-range"],
+							"query": [
+								{
+									"key": "startTime",
+									"value": "2024-01-01 00:00:00"
+								},
+								{
+									"key": "endTime",
+									"value": "2024-12-31 23:59:59"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "搜索订单",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/orders/search?keyword=文件&page=1&size=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "orders", "search"],
+							"query": [
+								{
+									"key": "keyword",
+									"value": "文件"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "获取订单统计信息",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/orders/statistics?customerId={{userId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "orders", "statistics"],
+							"query": [
+								{
+									"key": "customerId",
+									"value": "{{userId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "接单管理模块",
+			"item": [
+				{
+					"name": "获取可接订单列表",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/order-acceptance/available?page=1&size=10&typeId=1&pickupLocation=菜鸟驿站&minReward=3.00&maxReward=20.00&sortBy=createdAt&sortDirection=desc",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "order-acceptance", "available"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								},
+								{
+									"key": "typeId",
+									"value": "1"
+								},
+								{
+									"key": "pickupLocation",
+									"value": "菜鸟驿站"
+								},
+								{
+									"key": "minReward",
+									"value": "3.00"
+								},
+								{
+									"key": "maxReward",
+									"value": "20.00"
+								},
+								{
+									"key": "sortBy",
+									"value": "createdAt"
+								},
+								{
+									"key": "sortDirection",
+									"value": "desc"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "代取员接单",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"courierId\": {{courierId}},\n  \"remark\": \"我会尽快处理您的订单\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/order-acceptance/orders/{{orderId}}/accept",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "order-acceptance", "orders", "{{orderId}}", "accept"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "获取代取员已接订单列表",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/order-acceptance/couriers/{{courierId}}/orders?page=1&size=10&status=ACCEPTED&startTime=2024-01-01 00:00:00&endTime=2024-12-31 23:59:59&sortBy=updatedAt&sortDirection=desc",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "order-acceptance", "couriers", "{{courierId}}", "orders"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								},
+								{
+									"key": "status",
+									"value": "ACCEPTED"
+								},
+								{
+									"key": "startTime",
+									"value": "2024-01-01 00:00:00"
+								},
+								{
+									"key": "endTime",
+									"value": "2024-12-31 23:59:59"
+								},
+								{
+									"key": "sortBy",
+									"value": "updatedAt"
+								},
+								{
+									"key": "sortDirection",
+									"value": "desc"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "取消接单",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/order-acceptance/orders/{{orderId}}/cancel?courierId={{courierId}}&reason=临时有事无法配送",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "order-acceptance", "orders", "{{orderId}}", "cancel"],
+							"query": [
+								{
+									"key": "courierId",
+									"value": "{{courierId}}"
+								},
+								{
+									"key": "reason",
+									"value": "临时有事无法配送"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "获取接单历史记录",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/order-acceptance/history?page=1&size=10&courierId={{courierId}}&status=COMPLETED&startTime=2024-01-01 00:00:00&endTime=2024-12-31 23:59:59",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "order-acceptance", "history"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								},
+								{
+									"key": "courierId",
+									"value": "{{courierId}}"
+								},
+								{
+									"key": "status",
+									"value": "COMPLETED"
+								},
+								{
+									"key": "startTime",
+									"value": "2024-01-01 00:00:00"
+								},
+								{
+									"key": "endTime",
+									"value": "2024-12-31 23:59:59"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "获取代取员工作统计",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/order-acceptance/courier-stats?page=1&size=10&statsType=MONTHLY&startTime=2024-01-01 00:00:00&endTime=2024-12-31 23:59:59&sortBy=totalOrders&sortDirection=desc",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "order-acceptance", "courier-stats"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								},
+								{
+									"key": "statsType",
+									"value": "MONTHLY"
+								},
+								{
+									"key": "startTime",
+									"value": "2024-01-01 00:00:00"
+								},
+								{
+									"key": "endTime",
+									"value": "2024-12-31 23:59:59"
+								},
+								{
+									"key": "sortBy",
+									"value": "totalOrders"
+								},
+								{
+									"key": "sortDirection",
+									"value": "desc"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "获取单个代取员工作统计",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/order-acceptance/couriers/{{courierId}}/stats?statsType=MONTHLY&startTime=2024-01-01 00:00:00&endTime=2024-01-31 23:59:59",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "order-acceptance", "couriers", "{{courierId}}", "stats"],
+							"query": [
+								{
+									"key": "statsType",
+									"value": "MONTHLY"
+								},
+								{
+									"key": "startTime",
+									"value": "2024-01-01 00:00:00"
+								},
+								{
+									"key": "endTime",
+									"value": "2024-01-31 23:59:59"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "测试场景集合",
+			"item": [
+				{
+					"name": "完整业务流程测试",
+					"item": [
+						{
+							"name": "1. 注册新用户(客户)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"customer001\",\n  \"password\": \"123456\",\n  \"realName\": \"客户测试\",\n  \"phone\": \"13800138001\",\n  \"studentId\": \"20240001\",\n  \"role\": \"CUSTOMER\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/v1/users/register",
+									"host": ["{{baseUrl}}"],
+									"path": ["v1", "users", "register"]
+								}
+							}
+						},
+						{
+							"name": "2. 注册新用户(代取员)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"courier001\",\n  \"password\": \"123456\",\n  \"realName\": \"代取员测试\",\n  \"phone\": \"13800138002\",\n  \"studentId\": \"20240002\",\n  \"role\": \"COURIER\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/v1/users/register",
+									"host": ["{{baseUrl}}"],
+									"path": ["v1", "users", "register"]
+								}
+							}
+						},
+						{
+							"name": "3. 客户登录",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200) {",
+											"    const response = pm.response.json();",
+											"    if (response.data && response.data.token) {",
+											"        pm.collectionVariables.set('token', response.data.token);",
+											"        pm.collectionVariables.set('userId', response.data.user.userId);",
+											"    }",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"customer001\",\n  \"password\": \"123456\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/v1/users/login",
+									"host": ["{{baseUrl}}"],
+									"path": ["v1", "users", "login"]
+								}
+							}
+						},
+						{
+							"name": "4. 添加收货地址",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200) {",
+											"    const response = pm.response.json();",
+											"    if (response.data && response.data.addressId) {",
+											"        pm.collectionVariables.set('addressId', response.data.addressId);",
+											"    }",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"addressName\": \"宿舍\",\n  \"campus\": \"东校区\",\n  \"building\": \"1楼\",\n  \"room\": \"101\",\n  \"isDefault\": true\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/addresses",
+									"host": ["{{baseUrl}}"],
+									"path": ["api", "v1", "addresses"]
+								}
+							}
+						},
+						{
+							"name": "5. 创建订单",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 201) {",
+											"    const response = pm.response.json();",
+											"    if (response.data && response.data.orderId) {",
+											"        pm.collectionVariables.set('orderId', response.data.orderId);",
+											"    }",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"typeId\": 1,\n  \"pickupLocation\": \"菜鸟驿站\",\n  \"pickupCode\": \"TEST123\",\n  \"deliveryAddressId\": {{addressId}},\n  \"description\": \"测试订单，请小心轻放\",\n  \"reward\": 8.00\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/orders",
+									"host": ["{{baseUrl}}"],
+									"path": ["api", "orders"]
+								}
+							}
+						},
+						{
+							"name": "6. 代取员查看可接订单",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/order-acceptance/available?page=1&size=10",
+									"host": ["{{baseUrl}}"],
+									"path": ["api", "v1", "order-acceptance", "available"],
+									"query": [
+										{
+											"key": "page",
+											"value": "1"
+										},
+										{
+											"key": "size",
+											"value": "10"
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "7. 代取员接单",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"courierId\": 2,\n  \"remark\": \"我会尽快处理您的订单\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/order-acceptance/orders/{{orderId}}/accept",
+									"host": ["{{baseUrl}}"],
+									"path": ["api", "v1", "order-acceptance", "orders", "{{orderId}}", "accept"]
+								}
+							}
+						},
+						{
+							"name": "8. 更新订单状态为配送中",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"status\": \"IN_DELIVERY\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/orders/{{orderId}}/status",
+									"host": ["{{baseUrl}}"],
+									"path": ["api", "orders", "{{orderId}}", "status"]
+								}
+							}
+						},
+						{
+							"name": "9. 完成订单",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"status\": \"COMPLETED\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/orders/{{orderId}}/status",
+									"host": ["{{baseUrl}}"],
+									"path": ["api", "orders", "{{orderId}}", "status"]
+								}
+							}
+						},
+						{
+							"name": "10. 查看订单统计",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/orders/statistics",
+									"host": ["{{baseUrl}}"],
+									"path": ["api", "orders", "statistics"]
+								}
+							}
+						}
+					]
+				},
+				{
+					"name": "异常情况测试",
+					"item": [
+						{
+							"name": "无效用户注册 - 用户名过短",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"ab\",\n  \"password\": \"123456\",\n  \"realName\": \"测试用户\",\n  \"phone\": \"13800138001\",\n  \"studentId\": \"20240001\",\n  \"role\": \"CUSTOMER\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/v1/users/register",
+									"host": ["{{baseUrl}}"],
+									"path": ["v1", "users", "register"]
+								}
+							}
+						},
+						{
+							"name": "无效登录 - 错误密码",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"testuser001\",\n  \"password\": \"wrongpassword\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/v1/users/login",
+									"host": ["{{baseUrl}}"],
+									"path": ["v1", "users", "login"]
+								}
+							}
+						},
+						{
+							"name": "创建订单 - 无效奖励金额",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"typeId\": 1,\n  \"pickupLocation\": \"菜鸟驿站\",\n  \"pickupCode\": \"ABC123\",\n  \"deliveryAddressId\": 1,\n  \"description\": \"测试订单\",\n  \"reward\": -5.00\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/orders",
+									"host": ["{{baseUrl}}"],
+									"path": ["api", "orders"]
+								}
+							}
+						},
+						{
+							"name": "获取不存在的订单",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/orders/99999",
+									"host": ["{{baseUrl}}"],
+									"path": ["api", "orders", "99999"]
+								}
+							}
+						},
+						{
+							"name": "无权限访问用户信息",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/v1/users/1",
+									"host": ["{{baseUrl}}"],
+									"path": ["v1", "users", "1"]
+								}
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	]
+}

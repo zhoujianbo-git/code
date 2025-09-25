@@ -1,0 +1,455 @@
+{
+	"info": {
+		"_postman_id": "8d5f2c3a-1b4e-4c6d-8e9f-123456789abc",
+		"name": "RocketMQ秒杀系统API测试",
+		"description": "基于RocketMQ的高并发秒杀系统接口测试集合",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "12345678"
+	},
+	"item": [
+		{
+			"name": "秒杀系统接口",
+			"item": [
+				{
+					"name": "1. 初始化秒杀库存",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/seckill/init-stock",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"seckill",
+								"init-stock"
+							]
+						},
+						"description": "初始化Redis中的秒杀商品库存"
+					},
+					"response": []
+				},
+				{
+					"name": "2. 获取秒杀商品列表",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/seckill/products",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"seckill",
+								"products"
+							]
+						},
+						"description": "获取所有秒杀商品信息，包括实时库存"
+					},
+					"response": []
+				},
+				{
+					"name": "3. 秒杀购买接口(JSON)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": {{$randomInt}},\n  \"seckillId\": 1,\n  \"quantity\": 1\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/seckill/buy",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"seckill",
+								"buy"
+							]
+						},
+						"description": "秒杀购买接口，使用JSON格式请求体"
+					},
+					"response": []
+				},
+				{
+					"name": "4. 快速秒杀接口(表单)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/seckill/quick-buy?userId={{$randomInt}}&seckillId=1&quantity=1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"seckill",
+								"quick-buy"
+							],
+							"query": [
+								{
+									"key": "userId",
+									"value": "{{$randomInt}}"
+								},
+								{
+									"key": "seckillId",
+									"value": "1"
+								},
+								{
+									"key": "quantity",
+									"value": "1"
+								}
+							]
+						},
+						"description": "快速秒杀接口，使用URL参数"
+					},
+					"response": []
+				},
+				{
+					"name": "5. 查询指定商品库存",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/seckill/stock/{{seckillId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"seckill",
+								"stock",
+								"{{seckillId}}"
+							]
+						},
+						"description": "查询指定秒杀商品的当前库存"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "RocketMQ通用接口",
+			"item": [
+				{
+					"name": "发送普通消息",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "topic",
+									"value": "testTopic"
+								},
+								{
+									"key": "tag",
+									"value": "testTag"
+								},
+								{
+									"key": "message",
+									"value": "Hello RocketMQ from Postman"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/rocketmq/send",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"rocketmq",
+								"send"
+							]
+						},
+						"description": "发送普通RocketMQ消息"
+					},
+					"response": []
+				},
+				{
+					"name": "发送带Key的消息",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "topic",
+									"value": "testTopic"
+								},
+								{
+									"key": "tag",
+									"value": "testTag"
+								},
+								{
+									"key": "key",
+									"value": "message-{{$timestamp}}"
+								},
+								{
+									"key": "message",
+									"value": "Hello RocketMQ with Key"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/rocketmq/send-with-key",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"rocketmq",
+								"send-with-key"
+							]
+						},
+						"description": "发送带有Key的RocketMQ消息"
+					},
+					"response": []
+				},
+				{
+					"name": "发送延时消息",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "topic",
+									"value": "testTopic"
+								},
+								{
+									"key": "tag",
+									"value": "delayTag"
+								},
+								{
+									"key": "message",
+									"value": "Delayed message - will be consumed after 10 seconds"
+								},
+								{
+									"key": "delayLevel",
+									"value": "3"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/rocketmq/send-delay",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"rocketmq",
+								"send-delay"
+							]
+						},
+						"description": "发送延时消息，delayLevel=3表示延时10秒"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "高并发测试场景",
+			"item": [
+				{
+					"name": "智能手机秒杀",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/seckill/quick-buy?userId={{$randomInt}}&seckillId=1&quantity=1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"seckill",
+								"quick-buy"
+							],
+							"query": [
+								{
+									"key": "userId",
+									"value": "{{$randomInt}}"
+								},
+								{
+									"key": "seckillId",
+									"value": "1",
+									"description": "智能手机 ID"
+								},
+								{
+									"key": "quantity",
+									"value": "1"
+								}
+							]
+						},
+						"description": "秒杀智能手机 - 用于高并发测试"
+					},
+					"response": []
+				},
+				{
+					"name": "笔记本电脑秒杀",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/seckill/quick-buy?userId={{$randomInt}}&seckillId=2&quantity=1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"seckill",
+								"quick-buy"
+							],
+							"query": [
+								{
+									"key": "userId",
+									"value": "{{$randomInt}}"
+								},
+								{
+									"key": "seckillId",
+									"value": "2",
+									"description": "笔记本电脑 ID"
+								},
+								{
+									"key": "quantity",
+									"value": "1"
+								}
+							]
+						},
+						"description": "秒杀笔记本电脑 - 用于高并发测试"
+					},
+					"response": []
+				},
+				{
+					"name": "无线耳机秒杀(限购2个)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/seckill/quick-buy?userId={{$randomInt}}&seckillId=3&quantity=2",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"seckill",
+								"quick-buy"
+							],
+							"query": [
+								{
+									"key": "userId",
+									"value": "{{$randomInt}}"
+								},
+								{
+									"key": "seckillId",
+									"value": "3",
+									"description": "无线耳机 ID"
+								},
+								{
+									"key": "quantity",
+									"value": "2",
+									"description": "限购2个"
+								}
+							]
+						},
+						"description": "秒杀无线耳机 - 每人限购2个"
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// 设置随机用户ID (1-10000)",
+					"pm.globals.set(\"randomUserId\", Math.floor(Math.random() * 10000) + 1);",
+					"",
+					"// 打印当前时间戳",
+					"console.log(\"Request Time: \" + new Date().toISOString());"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// 通用测试脚本",
+					"pm.test(\"Status code is 200\", function () {",
+					"    pm.response.to.have.status(200);",
+					"});",
+					"",
+					"pm.test(\"Response time is less than 2000ms\", function () {",
+					"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+					"});",
+					"",
+					"pm.test(\"Response has JSON body\", function () {",
+					"    pm.response.to.be.json;",
+					"});",
+					"",
+					"// 如果是秒杀接口，检查响应格式",
+					"if (pm.request.url.path.includes('seckill')) {",
+					"    pm.test(\"Seckill response has required fields\", function () {",
+					"        const jsonData = pm.response.json();",
+					"        pm.expect(jsonData).to.have.property('success');",
+					"        pm.expect(jsonData).to.have.property('message');",
+					"    });",
+					"    ",
+					"    // 记录秒杀结果",
+					"    const jsonData = pm.response.json();",
+					"    console.log(\"Seckill Result: \" + jsonData.message);",
+					"}"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8081",
+			"type": "string"
+		},
+		{
+			"key": "seckillId",
+			"value": "1",
+			"type": "string"
+		}
+	]
+}
